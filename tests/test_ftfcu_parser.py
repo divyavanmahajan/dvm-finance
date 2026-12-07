@@ -193,15 +193,27 @@ class _Resp:
 
 
 def test_parse_ecb_xml_selects_currency(monkeypatch):
-    monkeypatch.setattr(fx.urllib.request, "urlopen", lambda url, timeout: _Resp(_ECB_XML))
+    monkeypatch.setattr(fx.urllib.request, "urlopen", lambda url, **kw: _Resp(_ECB_XML))
     assert fx.parse_ecb_xml("x", "USD") == {date(2026, 11, 13): 1.1612, date(2026, 11, 12): 1.1590}
     assert fx.parse_ecb_xml("x", "SEK")[date(2026, 11, 13)] == 10.95
+
+
+def test_parse_ecb_xml_uses_certifi_bundle(monkeypatch):
+    seen: dict = {}
+
+    def _fake(url, **kw):
+        seen.update(kw)
+        return _Resp(_ECB_XML)
+
+    monkeypatch.setattr(fx.urllib.request, "urlopen", _fake)
+    fx.parse_ecb_xml("x", "USD")
+    assert seen["context"].cert_store_stats()["x509_ca"] > 0
 
 
 def test_seb_wrappers_use_sek(monkeypatch):
     from abn_combined.parsers import seb
 
-    monkeypatch.setattr(fx.urllib.request, "urlopen", lambda url, timeout: _Resp(_ECB_XML))
+    monkeypatch.setattr(fx.urllib.request, "urlopen", lambda url, **kw: _Resp(_ECB_XML))
     assert seb._parse_ecb_xml("x") == {date(2026, 11, 13): 10.95, date(2026, 11, 12): 10.97}
     assert seb._best_rate({date(2026, 11, 12): 10.97}, date(2026, 11, 14)) == 10.97
 

@@ -17,12 +17,18 @@ Rate lookup order:
   3. If all fetches fail, the SEB and the First Tech parsers refuse the file
      (:class:`RatesUnavailableError`). The PayPal parser stores the native
      currency.
+
+The fetch uses the certifi CA bundle. The macOS system bundle, which the
+uv-managed Python reads, does not hold each root that the ECB site uses.
 """
 
+import ssl
 import urllib.request
 import xml.etree.ElementTree as ET
 from datetime import date, datetime
 from decimal import ROUND_HALF_UP, Decimal
+
+import certifi
 
 _ECB_NS = "http://www.ecb.int/vocabulary/2002-08-01/eurofxref"
 _ECB_90D_URL = "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-hist-90d.xml"
@@ -45,7 +51,8 @@ def parse_ecb_xml(url: str, currency: str) -> dict[date, float]:
     """Fetch and parse an ECB eurofxref XML file, returning {date: EUR/<currency> rate}."""
     cache: dict[date, float] = {}
     try:
-        with urllib.request.urlopen(url, timeout=15) as resp:
+        context = ssl.create_default_context(cafile=certifi.where())
+        with urllib.request.urlopen(url, timeout=15, context=context) as resp:
             tree = ET.parse(resp)
         root = tree.getroot()
         for day_cube in root.findall(f".//{{{_ECB_NS}}}Cube[@time]"):
