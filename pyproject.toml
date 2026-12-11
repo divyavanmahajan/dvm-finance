@@ -42,6 +42,9 @@ dependencies = [
     "xlrd",
     "markdown",
     "segno",
+    # CA bundle for the ECB rate fetch. The macOS system bundle does not hold
+    # each root that the ECB site uses.
+    "certifi",
     # OFX parser for the First Tech Federal Credit Union export.
     "ofxtools",
     # Required by the statement downloaders, which attach to a running Chrome
