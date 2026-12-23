@@ -195,8 +195,21 @@ format for a PayPal, Wise, or First Tech file.
 
 The app converts SEB and First Tech amounts to the euro with the ECB reference
 rates. If the app cannot get the rates, it refuses the file and stores no
-transaction. The message says "The ECB exchange rates are not available."
-Try the import again later.
+transaction. The message starts with "The ECB exchange rates are not
+available." The next sentence tells you the cause:
+
+- "The app cannot check the certificate of the ECB site." Update the app to
+  the latest release. Then try the import again.
+- "The app cannot connect to the ECB site." Examine the internet connection.
+  Then try the import again. After a network failure, the app tries the fetch
+  one more time before it refuses the file.
+- If the message gives no cause, try the import again later.
+
+The app writes the log entry `ecb_fetch_failed` for each failed fetch. The
+entry gives the address, the kind of failure, and the error text.
+
+The app does not refuse a PayPal file for this cause. If it cannot get a rate
+for a PayPal payment, it stores the amount in the original currency.
 
 SEB can give one voucher number to many card payments. The app stores each of
 these payments as its own transaction.

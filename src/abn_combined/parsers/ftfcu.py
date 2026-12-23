@@ -154,9 +154,10 @@ def parse_ftfcu_file(file_path: Path) -> list[dict[str, Any]]:
             if native_currency == "EUR":
                 stored_amount = float(amount)
             else:
-                rate = best_rate(rate_caches.get(native_currency, {}), posted)
+                rate_cache = rate_caches.get(native_currency, {})
+                rate = best_rate(rate_cache, posted)
                 if not rate or rate <= 0:
-                    raise RatesUnavailableError()
+                    raise RatesUnavailableError.for_cache(rate_cache)
                 stored_amount = to_eur(amount, rate)
                 structured["eur_rate_used"] = rate
 
