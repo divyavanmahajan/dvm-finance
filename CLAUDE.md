@@ -60,6 +60,44 @@ repository. The rules that apply most often:
 Technical names stay as they are: identifiers, column names, route paths, CLI
 flags, and the SHALL/MUST keywords that the OpenSpec specs need.
 
+## Bug reports (GitHub issues)
+
+When you find a bug, open a GitHub issue for it before you fix it. Do this
+also when you find the bug during other work.
+
+- Run `gh issue list --state all --search "<keywords>"` first. If an issue
+  for the bug exists, add a comment to it. Do not open a second issue.
+- Run `gh issue create --label bug`. Give the steps to cause the bug, the
+  expected result, the actual result, the version, and the root cause if
+  you know it.
+- Link the issue to the fix:
+  - Put `Fixes #<number>` in the description of the PR that fixes the bug.
+    GitHub then links the PR and closes the issue when the PR merges.
+  - Put the issue link in the `## Why` section of the OpenSpec proposal.
+  - When the issue closes, add a comment to it that names the PR, the
+    OpenSpec change, and the release that contains the fix.
+  - If a fix goes to `main` without a PR, close the issue with a comment
+    that names the commit.
+
+**Caution: the repository `divyavanmahajan/dvm-finance` is public. Read
+each issue title, body, and comment before you send it. Remove all personal
+data.** Personal data includes:
+
+- account numbers, IBAN, BBAN, card numbers, and statement file names that
+  contain an account number (write `seb-<account>-<date>.csv`)
+- names of persons, counterparties, merchants, and descriptions of
+  transactions
+- amounts, balances, and dates of real transactions
+- addresses, e-mail addresses, telephone numbers, and user names
+- local paths that contain a user name (write `~/…` or
+  `<data-dir>/statements/`)
+- content of the database, snapshots, statements, or `devdata/`
+- tokens, cookies, session data, and API keys
+
+Use the sample data or invented values in each example. Shorten a log line
+or a traceback to the part that shows the error. If you cannot remove the
+personal data from an item, do not put the item in the issue.
+
 ## Tag-only rules (v1.1.0+)
 
 `CategorizationRule.is_tag_only` marks a rule as tags-only (no `category`).
