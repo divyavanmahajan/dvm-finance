@@ -168,7 +168,7 @@ def parse_seb_file(file_path: Path) -> list[dict[str, Any]]:
         # EUR conversion
         eur_rate = _best_rate(rate_cache, booking_date)
         if not eur_rate or eur_rate <= 0:
-            raise RatesUnavailableError()
+            raise RatesUnavailableError.for_cache(rate_cache)
         stored_amount = round(amount_sek / eur_rate, 2)
         stored_balance = round(balance_sek / eur_rate, 2) if balance_sek is not None else None
         structured["eur_rate_used"] = eur_rate

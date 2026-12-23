@@ -188,3 +188,27 @@ def test_funded_payment_keeps_paypal_eur_amount(monkeypatch):
         raw = json.loads(t["description_structured"])
         assert raw["eur_conversion"] == "paypal_funding"
         assert "eur_rate_used" not in raw
+
+
+def test_unfunded_payment_after_a_failed_fetch_logs_and_stays_in_usd(monkeypatch):
+    """A failed ECB fetch writes the log entry. The PayPal parser keeps the native currency."""
+    import ssl
+    import urllib.error
+
+    from abn_combined.parsers import fx
+
+    events: list[tuple[str, dict]] = []
+
+    class _Log:
+        def warning(self, event, **kw):
+            events.append((event, kw))
+
+    def _fail(url, **kw):
+        raise urllib.error.URLError(ssl.SSLCertVerificationError(1, "certificate verify failed"))
+
+    monkeypatch.setattr(fx, "logger", _Log())
+    monkeypatch.setattr(fx.urllib.request, "urlopen", _fail)
+    by_id = {t["paypal_transaction_id"]: t for t in parse_paypal_file(UNFUNDED)}
+    assert by_id["TESTUSD0000000001"]["currency"] == "USD"
+    assert by_id["TESTUSD0000000001"]["amount"] == -6.90
+    assert [(e, f["kind"]) for e, f in events] == [("ecb_fetch_failed", "certificate")]

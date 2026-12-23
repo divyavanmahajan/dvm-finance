@@ -131,3 +131,28 @@ def test_is_seb_file_rejects_another_csv(tmp_path):
     other.write_text("date,amount,description\n2026-11-25,-1.00,X\n")
     assert not is_seb_file(other)
     assert not is_seb_file(FIXTURES / "wise_sample.csv")
+
+
+def test_seb_certificate_failure_gives_the_certificate_message(monkeypatch):
+    from abn_combined.parsers.fx import RATES_CERTIFICATE_MESSAGE, RateCache
+
+    monkeypatch.setattr(seb_mod, "_build_rate_cache", lambda dates: RateCache(failure="certificate"))
+    with pytest.raises(RatesUnavailableError) as info:
+        parse_seb_file(FIXTURE)
+    assert str(info.value) == RATES_CERTIFICATE_MESSAGE
+
+
+def test_seb_network_failure_gives_the_network_message(monkeypatch):
+    from abn_combined.parsers.fx import RATES_NETWORK_MESSAGE, RateCache
+
+    monkeypatch.setattr(seb_mod, "_build_rate_cache", lambda dates: RateCache(failure="network"))
+    with pytest.raises(RatesUnavailableError) as info:
+        parse_seb_file(FIXTURE)
+    assert str(info.value) == RATES_NETWORK_MESSAGE
+
+
+def test_seb_plain_empty_cache_gives_the_current_message(monkeypatch):
+    monkeypatch.setattr(seb_mod, "_build_rate_cache", lambda dates: {})
+    with pytest.raises(RatesUnavailableError) as info:
+        parse_seb_file(FIXTURE)
+    assert str(info.value) == RATES_UNAVAILABLE_MESSAGE
